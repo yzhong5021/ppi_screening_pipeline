@@ -1,17 +1,14 @@
 # PPI screening workflow
 
-
 ## 1. Setup
 
-Requires Conda, Git and GCC/Make. From the project root, create and activate the environment:
+Create the pipeline environment with Python 3.11:
 
 ```bash
-conda env create -f environment.yml
-conda activate ppi-screening
+python3.11 -m venv .venv
+.venv/bin/python -m pip install 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install -e '.[analysis,test]'
 ```
-
-Install missing tools below, or set their existing paths in YAML. Keep Chainsaw
-and ColabFold separate from the pipeline because their dependency versions differ.
 
 Install [Chainsaw](https://github.com/JudeWells/chainsaw) and compile its bundled STRIDE:
 
@@ -33,60 +30,37 @@ conda create -y -p ./tools/colabfold python=3.13 pip
 conda run -p ./tools/colabfold python -m pip install 'colabfold[alphafold,openmm]==1.6.3' 'jax[cuda12]'
 ```
 
-- Download the Linux FoldX executable from [FoldX](https://foldxsuite.crg.eu/); place it in `tools/foldx/foldx`; and make it executable (`chmod +x tools/foldx/foldx`).
+Download the Linux FoldX executable from [FoldX](https://foldxsuite.crg.eu/); place it in `tools/foldx/foldx`; and make it executable (`chmod +x tools/foldx/foldx`).
 
 ## 2. Inputs and configuration
 
 Edit [config/pipeline.yaml](config/pipeline.yaml) as the main input. Paths are relative to the project root.
-
 - Most important parameters:
   -  `candidates_tsv`: main input; list of candidates to screen.
+      - Example: `config/candidates.tsv`
+      - Tab-separated file, with `accession` and `group` columns (group can either be `test` or `positive`)
   -  `baits_json`: list of baits (typically NaV1.6) to screen candidates against
-  - tool paths
-  - `work_dir`, `results_dir` and `af3_results_dir`: use new paths for a new
-    screen; keep the same paths when continuing it.
+      - Example: `config/baits.json`
+      - Specify `bait_id`, `uniprot_id`, `interval: [start, end]`, exact canonical `sequence`,`structure_type` (`domain` or `idr`) and `bait_topology`(`intracellular`, `extracellular` or `unknown`)
+          - Intervals are 1-based inclusive.
+  - Tool paths
+  - `work_dir`, `results_dir` and `af3_results_dir`: change intermediate, output, and af3 directory
 
-Batch size counts queries, independently of CPU threads.
-
-- **Candidates:** a tab-separated file with unique UniProt `accession` values.
-  Optional `group` is `test` (default) or `positive`; other columns are metadata.
-  See [candidates.tsv](candidates.tsv).
-- **Baits:** a JSON list as in [baits.json](baits.json), with unique
-  `bait_id`, `uniprot_id`, `interval: [start, end]`, exact canonical `sequence`,
-  `structure_type` (`domain` or `idr`) and `bait_topology`
-  (`intracellular`, `extracellular` or `unknown`). Coordinates are **1-based, inclusive**.
-- Optional `reference_pairs_tsv`: `bait_id`, `uniprot_id`, `label`, and optional
-  `module_id`. Without a module ID, evidence applies to the protein, not every module.
-
-UniProt sequences, parent structures, annotations and MSAs are obtained by the
-pipeline. Existing cached work requires its referenced raw files to remain accessible.
 
 ## 3. Run
 
-Use one coordinator per work directory. Obtain one GPU and at least the configured
-CPU threads before running missing predictions; the pipeline uses that GPU directly.
+Use one coordinator per work directory. The pipeline should be run on a device with at least one GPU.
 
 ```bash
-ppi-pipeline run --config config/pipeline.yaml
+.venv/bin/ppi-pipeline run --config config/pipeline.yaml
 ```
 
-Rerun the same command to continue; completed valid work is reused. Chain A is the
-bait and chain B the candidate. All three initial AF-M settings must finish;
-any actifpTM ≥0.3 advances the pair to follow-up analysis.
+Rerun the same command to resume; completed work is cached and can be reused. 
 
-**AF3 is manual:** with `enable_af3: true`, submit the JSON requests written under
-`work_dir/af3_submissions/` to AlphaFold Server. Extract downloads into
-`af3_results_dir`, retaining filenames/subdirectories, then rerun `run` to import
-and analyze them. Seeds are 101/202/303; Server controls the diffusion sample count.
-Set `enable_af3: false` for an AF-M-only screen.
+As of now, AF3 is manual (`enable_af3: true`). I have automated writing the JSON requests; simply submit them to AlphaFold Server, then extract downloads into the specified `af3_results_dir`. Then, just rerun the `run` command. Alternatively, toggle `enable_af3: false` for an AF-M only run.
 
-Final tables, `pair_summary.tsv`, `all_results.pdf` and summary plots are written
-under `results_dir`. Regenerate reports from saved analyses without a GPU or network:
+Final outputs are written into `results_dir`. If simply regenerating results, use:
 
 ```bash
-ppi-pipeline report --config config/pipeline.yaml
+.venv/bin/ppi-pipeline report --config config/pipeline.yaml
 ```
-
-Check the installation with `python -m pytest -q`; tests use retained
-inputs without GPU inference or remote searches. See
-[regression_summary.md](regression_summary.md) for native-execution verification limits.
