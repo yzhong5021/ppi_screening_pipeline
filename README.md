@@ -1,5 +1,4 @@
 # PPI screening workflow
-**Yochen Zhong**
 
 
 ## 1. Setup
