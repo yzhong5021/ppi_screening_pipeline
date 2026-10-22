@@ -1,0 +1,35 @@
+# Relative paths are resolved relative to the location of this file.
+candidates_tsv: candidates.tsv
+baits_json: baits.json
+work_dir: work
+results_dir: results
+filter_topology: false
+actifptm_threshold: 0.3
+enable_af3: true
+af3_results_dir: work/af3_downloads
+interface_cutoff: 5.0
+recurrence_threshold: 0.6
+colabfold:
+  binary: tools/colabfold/bin/colabfold_batch
+  num_recycle: 5
+runtime:
+  threads: 16
+  batch_size: 16 # should not exceed number of threads
+foldx:
+  binary: tools/foldx/foldx
+finches:
+  enabled: true
+tools:
+  chainsaw_script: tools/chainsaw/get_predictions.py # clone the chainsaw repo (https://github.com/JudeWells/chainsaw) and direct to get_predictions.py
+  chainsaw_runner: [conda, run, -n, chainsaw, python]
+deeptmhmm:
+  enabled: false
+  runner: [conda, run, -n, deeptmhmm, biolib, run, DTU/DeepTMHMM]
+module_identification:
+  min_domain_length: 30
+  interpro_chainsaw_coverage: 0.5 # proportion of residues interpro domain must overlap with a chainsaw domain to annotate
+  idr_min_length: 10
+  disorder_threshold: 0.5 # threshold for AIUPred disorder score to consider a residue disordered
+  binding_threshold: 0.5 # threshold fo AIUPred-binding score to consider a residue disordered-binding
+  binding_gap_tolerance: 20 # consecutive residues below binding threshold to still consider a disordered-binding region
+  elm_flank: 10 # how many residues to append to either side of an ELM motif

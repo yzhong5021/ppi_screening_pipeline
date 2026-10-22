@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppi-screening-project"
+version = "0.1.0"
+description = "Construct-aware, multi-bait protein interaction screening"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<2", "pandas>=2.3,<3", "biopython>=1.85", "PyYAML>=6", "requests>=2.32", "scipy>=1.11", "matplotlib>=3.5"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+analysis = ["mdtraj>=1.11", "afrc==0.3.4", "finches @ git+https://github.com/idptools/finches.git@be9269e2b5030fd474723a3bca421a26e07bb999"]
+
+[project.scripts]
+ppi-pipeline = "ppi_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

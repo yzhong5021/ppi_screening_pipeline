@@ -1,0 +1,24 @@
+[
+  {
+    "bait_id": "ctd",
+    "uniprot_id": "O88420",
+    "interval": [
+      1764,
+      1924
+    ],
+    "sequence": "LENFSVATEESADPLSEDDFETFYEIWEKFDPDATQFIEYCKLADFADALEHPLRVPKPNTIELIAMDLPMVSGDRIHCLDILFAFTKRVLGDSGELDILRQQMEERFVASNPSKVSYEPITTTLRRKQEEVSAVVLQRAYRGHLARRGFICRKMASNKLE",
+    "structure_type": "domain",
+    "bait_topology": "intracellular"
+  },
+  {
+    "bait_id": "tail",
+    "uniprot_id": "O88420",
+    "interval": [
+      1923,
+      1978
+    ],
+    "sequence": "LENGGTHRDKKESTPSTASLPSYDSVTKPDKEKQQRAEEGRRERAKRQKEVRESKC",
+    "structure_type": "idr",
+    "bait_topology": "intracellular"
+  }
+]
