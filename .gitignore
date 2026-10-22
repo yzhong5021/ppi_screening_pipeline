@@ -10,3 +10,7 @@ build/
 dist/
 logs/
 tools/
+candidates.tsv
+baits.json
+config/candidates.tsv
+config/baits.json
